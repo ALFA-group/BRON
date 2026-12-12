@@ -330,3 +330,27 @@ Run the CCA `n_runs` times with different seeds, collect `history["attacker_rewa
 
 - Log `n_unique_capecs_used` and `n_unique_cpes_patched` per run to reproduce the paper's diversity comparison.
 - Since you already have BOMRa/Node2Vec embeddings from earlier CoRAD work, an interesting extension beyond the paper: use embedding similarity to seed initial populations with *plausible* (not just random) CAPEC triplets, and see if convergence speed changes — this would be a genuine contribution beyond replication.
+
+---
+
+## 9. Mod-sim fitness environment (network malware propagation, SIR)
+
+The CVSS-sum fitness is replaced by default with a mathematical mod-sim: a discrete-time
+mean-field SIR model of malware spreading over a host graph. BRON supplies its parameters.
+
+- **Network** (`bron_cca/modsim/network.py`): hosts, adjacency `A`, CPEs per host, asset values `w_v`,
+  entry host `s`. Default is a synthetic enterprise (16 workstations in 3 subnets, 4 servers worth 5x);
+  set `CCA_NETWORK_JSON` to load your own (`HostNetwork.save_json` shows the format).
+- **Susceptibility** (`modsim/params.py`): `p_v = 1 - prod(1 - CVSS_c / 10)` over CVEs reachable from the
+  attacker's CAPECs (CAPEC -> CWE -> CVE) that affect an unpatched CPE on host `v`.
+- **Spread** (`modsim/models.py`):
+  `x_v(t+1) = x_v + (1 - x_v - r_v) * [1 - prod_u (1 - beta0 * A_uv * p_v * x_u)] - delta * x_v`,
+  `r_v(t+1) = r_v + delta * x_v`, starting from `x_s(0) = 1`.
+- **Score**: `J = sum_v w_v * (x_v(T) + r_v(T))`. Attacker maximizes, defender minimizes.
+- **Diagnostic**: `beta0 * lambda_max(A diag(p)) / delta` per generation (`mean_outbreak_ratio`); above 1 the
+  infection tends to spread. Shown on the dashboard's right axis.
+- **Config**: `MODSIM_CONFIG` in `bron_cca/config.py` (`beta0`, `delta`, `horizon`, network sizes).
+  `CCA_ENV=cvss` restores the original CVSS-sum fitness.
+- **Extending to other malware types**: subclass `CompartmentModel` (e.g. SIS for botnets, SEIR for APT
+  dwell time, an Encrypted state for ransomware) and register it in `MODEL_REGISTRY`; `CCA_ENV=<name>`
+  selects it.

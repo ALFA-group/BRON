@@ -18,7 +18,16 @@ def parse_args():
     return parser.parse_args()
 
 
-def run_experiment(capec_pool, cpe_pool, base_network, reward_fn, args=None):
+def run_experiment(
+    capec_pool,
+    cpe_pool,
+    base_network=None,
+    reward_fn=None,
+    args=None,
+    score_fn=None,
+    extra_metrics_fn=None,
+    environment_info=None,
+):
     args = parse_args() if args is None else args
     results = []
     for i in range(args.n_runs):
@@ -35,6 +44,8 @@ def run_experiment(capec_pool, cpe_pool, base_network, reward_fn, args=None):
             base_network=base_network,
             reward_fn=reward_fn,
             seed=seed,
+            score_fn=score_fn,
+            extra_metrics_fn=extra_metrics_fn,
         )
         history["seed"] = seed
         history["config"] = {
@@ -49,10 +60,13 @@ def run_experiment(capec_pool, cpe_pool, base_network, reward_fn, args=None):
             "capecs": list(capec_pool),
             "cpes": list(cpe_pool),
         }
-        history["base_network"] = {
-            "size": len(base_network),
-            "total_weight": float(sum(base_network.values())),
-        }
+        if base_network is not None:
+            history["base_network"] = {
+                "size": len(base_network),
+                "total_weight": float(sum(base_network.values())),
+            }
+        if environment_info is not None:
+            history["environment"] = environment_info
         results.append(history)
     return results
 

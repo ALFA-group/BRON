@@ -1,7 +1,7 @@
 """Competitive Coevolutionary Algorithm (CCA) for BRON."""
 
 from .config import CCA_CONFIG
-from .environment import apply_patches
+from .environment import ModSimEnvironment, apply_patches
 from .genome import Genome
 from .coevolution import run_cca, tournament_select, evolve_population, mean_reward_of_population
 from .bron_client import (
@@ -14,6 +14,7 @@ from .bron_client import (
 __all__ = [
     "CCA_CONFIG",
     "apply_patches",
+    "ModSimEnvironment",
     "Genome",
     "run_cca",
     "tournament_select",

@@ -6,6 +6,9 @@ from html import escape
 from pathlib import Path
 
 
+TRACES_PER_RUN = 4
+
+
 def _runs(results):
     if isinstance(results, dict):
         results = results.get("runs", [])
@@ -51,12 +54,23 @@ def build_dashboard_html(results):
                 visible=run_index == 0,
             )
         )
-        visibility.extend([run_index == 0] * 3)
+        figure.add_trace(
+            go.Scatter(
+                x=generations,
+                y=[item.get("mean_outbreak_ratio") for item in metrics],
+                name=f"Run {run.get('seed', run_index)} outbreak ratio (right axis)",
+                yaxis="y2",
+                line={"dash": "dot"},
+                visible=run_index == 0,
+            )
+        )
+        visibility.extend([run_index == 0] * TRACES_PER_RUN)
 
     buttons = []
     for run_index, run in enumerate(runs):
-        visible = [False] * (len(runs) * 3)
-        visible[run_index * 3 : run_index * 3 + 3] = [True] * 3
+        visible = [False] * (len(runs) * TRACES_PER_RUN)
+        start = run_index * TRACES_PER_RUN
+        visible[start : start + TRACES_PER_RUN] = [True] * TRACES_PER_RUN
         buttons.append(
             {
                 "label": f"Run {run.get('seed', run_index)}",
@@ -68,6 +82,12 @@ def build_dashboard_html(results):
         title="CCA reward and zero-sum diagnostics",
         xaxis_title="Generation",
         yaxis_title="Value",
+        yaxis2={
+            "title": "Mod-sim outbreak ratio (>1 spreads)",
+            "overlaying": "y",
+            "side": "right",
+            "showgrid": False,
+        },
         updatemenus=[{"buttons": buttons, "direction": "down", "x": 1, "xanchor": "right"}],
         annotations=[
             {

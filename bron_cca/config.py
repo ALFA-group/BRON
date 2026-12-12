@@ -9,5 +9,25 @@ CCA_CONFIG = {
 }
 
 
+# Fitness environment. "sir" = network malware-propagation mod-sim; "cvss" = original CVSS sum.
+MODSIM_CONFIG = {
+    "environment": "sir",
+    "beta0": 0.3,
+    "delta": 0.05,
+    "horizon": 20,
+    "n_workstations": 16,
+    "n_subnets": 3,
+    "n_servers": 4,
+    "cpes_per_host": 3,
+    "workstation_value": 1.0,
+    "server_value": 5.0,
+    "network_seed": 0,
+}
+
+
+def get_modsim_config():
+    return dict(MODSIM_CONFIG)
+
+
 def get_config():
     return dict(CCA_CONFIG)
